@@ -3,6 +3,7 @@
 import { getActionIdeaGroups, SHORT_BOUT_IDEAS, SHORT_BOUT_REFERENCES } from "../lib/short-bouts.ts";
 import type { Language, QuestionId } from "../lib/types.ts";
 import { domainFeedbackCopy } from "../lib/domain-feedback-copy.ts";
+import { workflowCopy } from "../lib/workflow-copy.ts";
 import type { DialogueSession, DialogueAction } from "../lib/dialogue.ts";
 import type { Dispatch } from "react";
 
@@ -16,6 +17,8 @@ type IdeaProps = {
 export function ResultActionIdeas({ language, session, dispatch, onOpenPlan }: IdeaProps) {
   const ja = language === "ja";
   const groups = getActionIdeaGroups(session.answers);
+  const prompts = workflowCopy[language].prompts;
+  const reflectionIds = groups.primaryIds.length > 0 ? groups.primaryIds : groups.otherIds;
   const canInsert = ["", "change"].includes(session.plan.choice) && !session.plan.action.trim();
   function useIdea(action: string) {
     if (!canInsert) return;
@@ -43,6 +46,17 @@ export function ResultActionIdeas({ language, session, dispatch, onOpenPlan }: I
     {groups.primaryIds.length > 0 && cards(groups.primaryIds)}
     {groups.primaryIds.length > 0 && <p className="hint idea-fit-note">{ja ? "時間は一例です。体調や生活に合うものを選んでください。" : "Times are examples. Choose what suits your health and daily life."}</p>}
     {groups.otherIds.length > 0 && <details className="other-action-ideas"><summary>{groups.status === "all-max" ? ja ? "生活に合わせた行動例を見る" : "See ideas for your daily life" : ja ? "ほかの行動例も見る" : "See other activity ideas"}</summary>{cards(groups.otherIds, true)}{groups.status === "all-max" && <p className="hint">{ja ? "時間は一例です。体調や生活に合うものを選んでください。" : "Times are examples. Choose what suits your health and daily life."}</p>}</details>}
+    <details className="other-action-ideas">
+      <summary>{ja ? "生活をもう少し詳しく振り返る（任意）" : "Reflect a little more on daily life (optional)"}</summary>
+      <p className="hint">{ja ? "気になることだけ考えてみましょう。答えを入力する必要はありません。" : "Consider only what matters to you. You do not need to enter any answers."}</p>
+      <ul className="plain-list">
+        {reflectionIds.map(id => <li key={id}><strong>{domainFeedbackCopy[language].names[id]}</strong>{ja ? "：" : ": "}{prompts[id]}</li>)}
+        <li>{ja ? "仕事・家事・体調・環境などで、今の暮らしを続けるうえで気になることはありますか？" : "Are there circumstances at work or home, health needs, or environmental factors that affect your daily routine?"}</li>
+        <li>{ja ? "続けたいことや、またできたらうれしいことに向けて、どんな工夫や支援が役立ちそうですか？" : "What adjustments or support might help you keep doing, or return to, things that matter to you?"}</li>
+      </ul>
+      <p className="hint">{ja ? "今の習慣を続けることや、必要な休息を取ることも大切です。" : "Keeping current habits and taking needed rest are also valid options."}</p>
+      <button className="text-button" type="button" onClick={onOpenPlan}>{ja ? "必要ならメモ画面へ（任意）" : "Open the note if useful (optional)"}</button>
+    </details>
     {!canInsert && <p className="existing-memo-note">{ja ? "書いたメモはそのまま残っています。" : "Your existing note is kept."} <button className="text-button" type="button" onClick={onOpenPlan}>{ja ? "メモを見る" : "View your note"}</button></p>}
   </section>;
 }
