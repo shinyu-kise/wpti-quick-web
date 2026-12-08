@@ -9,7 +9,7 @@ import { domainFeedbackCopy, domainFeedbackMessage } from "./domain-feedback-cop
 
 export { emptyPlan } from "./dialogue.ts";
 export type { ActionPlan } from "./dialogue.ts";
-export const WEB_VERSION = "1.9.2-dialogue-rc.1";
+export const WEB_VERSION = "1.9.3-dialogue-rc.1";
 export const INSTRUMENT_VERSION = "1.0";
 export const DIALOGUE_VERSION = "1.5-prototype";
 export const PAPER_URL = "https://pubmed.ncbi.nlm.nih.gov/41606948/";

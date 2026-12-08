@@ -22,7 +22,7 @@ type WorkflowCopy = {
 export const workflowCopy: Record<Language, WorkflowCopy> = {
   ja: {
     steps: ["3問に答える", "暮らしについて話す", "やってみたいことを選ぶ"],
-    sample: "入力例で試す", example: "入力例です。架空の回答を使っています。", version: "採点：Quick v1.0 ／ 対話支援：1.5-prototype ／ Web：1.9.2-dialogue-rc.1",
+    sample: "入力例で試す", example: "入力例です。架空の回答を使っています。", version: "採点：Quick v1.0 ／ 対話支援：1.5-prototype ／ Web：1.9.3-dialogue-rc.1",
     boundary: "点数は、この1週間の「動く・座る」を振り返る目安です。",
     reflection: "いつもの暮らしを思い浮かべて、これからも続けたいこと、またできたらうれしいことはありますか？",
     evidenceTitle: "原著WPTIとQuickの採点",
@@ -63,7 +63,7 @@ export const workflowCopy: Record<Language, WorkflowCopy> = {
   },
   en: {
     steps: ["Three areas of daily behavior", "Discuss life circumstances", "Choose a next step"],
-    sample: "Try an example", example: "Example only. These are fictional responses.", version: "Scoring: Quick v1.0 / Dialogue: 1.5-prototype / Web: 1.9.2-dialogue-rc.1",
+    sample: "Try an example", example: "Example only. These are fictional responses.", version: "Scoring: Quick v1.0 / Dialogue: 1.5-prototype / Web: 1.9.3-dialogue-rc.1",
     boundary: "The scores are a guide to reflecting on when you moved and when you sat this past week.",
     reflection: "Thinking about your daily life, what would you like to keep doing, or be able to enjoy again?",
     evidenceTitle: "How the original WPTI and Quick are scored",
