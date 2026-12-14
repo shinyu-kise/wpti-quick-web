@@ -1,5 +1,9 @@
 import { calculateScores, isCompleteAnswerMap } from "./scoring.ts";
-import type { AnswerMap, OptionId, QuestionId } from "./types.ts";
+import type { AnswerMap, Language, OptionId, QuestionId } from "./types.ts";
+
+import { reflect, suggestions } from "./reflection.ts";
+import type { Burden, Refreshment, SuggestionId } from "./reflection.ts";
+import { REFLECTION_VERSION } from "./versions.ts";
 
 // These states belong to dialogue support, never to the Quick v1.0 instrument.
 export type Nonresponse = "unsure" | "unable";
@@ -19,7 +23,21 @@ export type ActionPlan = {
 };
 export const emptyContext: LifeContext = { mode: "", period: "", sitting: "", demands: "", healthMobility: "", environment: "", supports: "" };
 export const emptyPlan: ActionPlan = { choice: "", domain: "", action: "", when: "", support: "", review: "" };
+type ContextReflection = {
+  version: typeof REFLECTION_VERSION;
+  expanded: boolean;
+  burden: Burden;
+  refreshment: Refreshment;
+  selectedSuggestionId: SuggestionId | null;
+  showReference: boolean;
+};
+const emptyReflection: ContextReflection = {
+  version: REFLECTION_VERSION, expanded: false, burden: null, refreshment: null,
+  selectedSuggestionId: null, showReference: false
+};
+export const MEMO_LIMIT = 500;
 export type DialogueSession = {
+  contextReflection: ContextReflection;
   answers: AnswerMap;
   nonresponses: NonresponseMap;
   context: LifeContext;
@@ -30,7 +48,7 @@ export type DialogueSession = {
 };
 
 export function createSession(): DialogueSession {
-  return { answers: {}, nonresponses: {}, context: { ...emptyContext }, contextReviewed: false, planNeedsReview: false, plan: { ...emptyPlan }, demo: false };
+  return { contextReflection: { ...emptyReflection }, answers: {}, nonresponses: {}, context: { ...emptyContext }, contextReviewed: false, planNeedsReview: false, plan: { ...emptyPlan }, demo: false };
 }
 
 export type DialogueAction =
@@ -47,6 +65,12 @@ export type DialogueAction =
   | { type: "insertShortBout"; value: string }
   | { type: "startShortBout"; value: string }
   | { type: "noteShortBout"; value: string }
+  | { type: "expandReflection"; expanded: boolean }
+  | { type: "burden"; value: Burden }
+  | { type: "refreshment"; value: Refreshment }
+  | { type: "noteSuggestion"; id: SuggestionId; language: Language }
+  | { type: "appendSuggestion"; id: SuggestionId; language: Language }
+  | { type: "dismissReference" }
   | { type: "reset" }
   | { type: "example" };
 
@@ -58,10 +82,46 @@ function reviewFollowingSteps(session: DialogueSession): DialogueSession {
   };
 }
 
+// The memo and detailed context share a single editor. Protect even details
+// entered without an action and any explicit decision to maintain or defer.
+function canDraftSuggestion({ plan, context }: DialogueSession) {
+  return ["", "change"].includes(plan.choice)
+    && ![plan.action, plan.when, plan.support, plan.review, plan.domain].some(value => value.trim())
+    && !CONTEXT_FIELDS.some(field => context[field].trim());
+}
+
+export function withSuggestion(note: string, idea: string) {
+  return note.trim() ? `${note}\n${idea}` : idea;
+}
+
 // Keep written notes after a correction, but do not present the old plan as
 // already reviewed against the new response.
 export function dialogueReducer(session: DialogueSession, action: DialogueAction): DialogueSession {
+  const reflection = session.contextReflection;
   switch (action.type) {
+    case "expandReflection":
+      return { ...session, contextReflection: { ...reflection, expanded: action.expanded } };
+    case "burden":
+    case "refreshment":
+      return { ...session, contextReflection: { ...reflection, [action.type]: action.value } };
+    case "noteSuggestion": {
+      const { ideas } = reflect(reflection.burden, reflection.refreshment, action.language);
+      if (!reflection.expanded || !ideas.includes(action.id)) return session;
+      const draft = canDraftSuggestion(session);
+      // Use the protected memo transition, never a mode or plan-choice reset.
+      const next = draft
+        ? dialogueReducer(session, { type: "noteShortBout", value: suggestions[action.language][action.id] })
+        : session;
+      return { ...next, contextReflection: { ...reflection, selectedSuggestionId: action.id, showReference: !draft } };
+    }
+    case "appendSuggestion": {
+      if (!reflection.showReference || reflection.selectedSuggestionId !== action.id) return session;
+      const value = withSuggestion(session.plan.action, suggestions[action.language][action.id]);
+      if (value.length > MEMO_LIMIT) return session;
+      return dialogueReducer({ ...session, contextReflection: { ...reflection, showReference: false } }, { type: "writeMemo", value });
+    }
+    case "dismissReference":
+      return reflection.showReference ? { ...session, contextReflection: { ...reflection, showReference: false } } : session;
     case "reset": return createSession();
     case "example": return {
       ...createSession(),
@@ -86,7 +146,7 @@ export function dialogueReducer(session: DialogueSession, action: DialogueAction
     case "contextMode":
       if (session.context.mode === action.mode) return session;
       // Switching to talk-only erases every previously entered note.
-      return { ...session, context: { ...emptyContext, mode: action.mode }, contextReviewed: false, planNeedsReview: false, plan: { ...emptyPlan } };
+      return { ...session, contextReflection: { ...reflection, showReference: false, selectedSuggestionId: null }, context: { ...emptyContext, mode: action.mode }, contextReviewed: false, planNeedsReview: false, plan: { ...emptyPlan } };
     case "contextField":
       if (session.context.mode !== "notes" || session.context[action.field] === action.value) return session;
       // Editing optional notes must not silently erase a plan. Preserve it and

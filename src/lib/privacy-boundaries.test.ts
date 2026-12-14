@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { WEB_VERSION } from "./versions.ts";
 import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
@@ -24,5 +25,8 @@ test("the candidate is a static export without the previous analytics dependency
   assert.match(config, /output:\s*["']export["']/);
   const pkg = JSON.parse(readFileSync(new URL("../../package.json", import.meta.url), "utf8"));
   assert.equal(pkg.dependencies["@vercel/analytics"], undefined);
-  assert.equal(pkg.version, "1.9.3-dialogue-rc.1");
+  const lock = JSON.parse(readFileSync(new URL("../../package-lock.json", import.meta.url), "utf8"));
+  assert.equal(pkg.version, WEB_VERSION);
+  assert.equal(lock.version, WEB_VERSION);
+  assert.equal(lock.packages[""].version, WEB_VERSION);
 });

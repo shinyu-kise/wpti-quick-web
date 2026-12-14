@@ -1,3 +1,4 @@
+import { DIALOGUE_VERSION, INSTRUMENT_VERSION, REFLECTION_VERSION, WEB_VERSION } from "./versions.ts";
 import { copy } from "./i18n.ts";
 import { CONTEXT_FIELDS, referenceScore } from "./dialogue.ts";
 import type { DialogueSession, NonresponseMap } from "./dialogue.ts";
@@ -9,9 +10,7 @@ import { domainFeedbackCopy, domainFeedbackMessage } from "./domain-feedback-cop
 
 export { emptyPlan } from "./dialogue.ts";
 export type { ActionPlan } from "./dialogue.ts";
-export const WEB_VERSION = "1.9.3-dialogue-rc.1";
-export const INSTRUMENT_VERSION = "1.0";
-export const DIALOGUE_VERSION = "1.5-prototype";
+export { DIALOGUE_VERSION, INSTRUMENT_VERSION, REFLECTION_VERSION, WEB_VERSION };
 export const PAPER_URL = "https://pubmed.ncbi.nlm.nih.gov/41606948/";
 
 // Recall support only: no conversion to response categories or score thresholds.
@@ -52,7 +51,7 @@ export function buildSummary(session: DialogueSession, language: Language, date:
       .map(field => `${w[field]}: ${plan[field]}`)
   ];
   return [
-    `WPTI-Quick v${INSTRUMENT_VERSION} / Dialogue v${DIALOGUE_VERSION} / Web v${WEB_VERSION}`,
+    `WPTI-Quick v${INSTRUMENT_VERSION} / Dialogue v${DIALOGUE_VERSION} / Reflection v${REFLECTION_VERSION} / Web v${WEB_VERSION}`,
     session.demo ? w.example : "",
     `${t.results.date}: ${date}`,
     w.profileTitle,

@@ -17,7 +17,7 @@ export const guidedCopy = {
     recall: "この1週間の、平均的な様子を思い出してください。", skip: "答えにくい質問は飛ばせます。",
     help: "答え方を確認する", context: "暮らしについてメモする", profile: "選んだ回答",
     plan: "これからやってみたいこと", summary: "まとめを見る",
-    export: "必要な方は、回答やメモをコピー・印刷できます。", citations: "点数の計算方法・参考文献",
+    export: "基本の3問の回答と結果、メモに入れた内容をコピー・印刷できます。任意の振り返り2問への回答は含まれません。", citations: "点数の計算方法・参考文献",
     restart: "入力を消してやり直す", returnFlow: "入力に戻る"
   },
   en: {
@@ -38,7 +38,7 @@ export const guidedCopy = {
     recall: "Think about the average situation during the past 1 week.", skip: "You can continue without choosing.",
     help: "What to count / calculation examples", context: "Add notes about daily life", profile: "Your responses",
     plan: "Something you would like to do", summary: "See summary",
-    export: "You can copy or print your responses and notes if needed.", citations: "Scoring and references",
+    export: "Copy and print include your three Quick responses, results and anything you put in your notes. Answers to the two optional reflection questions are excluded.", citations: "Scoring and references",
     restart: "Clear inputs and start again", returnFlow: "Return to your responses"
   }
 } as const;

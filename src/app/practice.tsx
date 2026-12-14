@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import type { Dispatch, ReactNode } from "react";
 import { copy } from "../lib/i18n.ts";
 import { PAPER_URL, responseLabel, weeklyMinutes } from "../lib/practice.ts";
-import { CONTEXT_FIELDS } from "../lib/dialogue.ts";
+import { suggestions } from "../lib/reflection.ts";
+import { CONTEXT_FIELDS, MEMO_LIMIT, withSuggestion } from "../lib/dialogue.ts";
 import type { DialogueAction, DialogueSession, PlanChoice } from "../lib/dialogue.ts";
 import { workflowCopy } from "../lib/workflow-copy.ts";
 import { guidedCopy } from "../lib/guided-copy.ts";
@@ -59,7 +60,6 @@ export function BehaviorProfile({ language, session, compact = true, children }:
       <p className="feedback-headline">{domainFeedbackMessage(feedback, language)}</p>
       {!children && feedback.status === "comparable" && <p className="no-print">{feedback.focusIds.length === 1 ? c.hints[feedback.focusIds[0]] : c.choose}</p>}
     </div>
-    {children}
     <h2 id="profile-title">{c.title}</h2>
     <p className={`hint${compact ? " print-only" : ""}`}>{t.assessment.recallPeriod}</p>
     <div className="domain-list">
@@ -86,6 +86,7 @@ export function BehaviorProfile({ language, session, compact = true, children }:
       <p>{guidedCopy[language].recall}</p><p>{w.profileNote}</p>
       {QUESTION_ORDER.map(id => <p key={id}>{t.questions.find(q => q.id === id)?.title}</p>)}
     </details>}
+    {children}
   </section>;
 }
 
@@ -189,6 +190,9 @@ export function PlanEditor({ language, session, dispatch, onDone, onShowIdeas }:
   const ja = language === "ja";
   const plan = session.plan;
   const notes = session.context.mode === "notes";
+  const { selectedSuggestionId, showReference } = session.contextReflection;
+  const reference = showReference && selectedSuggestionId ? suggestions[language][selectedSuggestionId] : "";
+  const fits = withSuggestion(plan.action, reference).length <= MEMO_LIMIT;
   const hasPlanDetails = [plan.domain, plan.action, plan.when, plan.support, plan.review].some(Boolean);
   function choose(choice: PlanChoice) {
     focusAfterChoice.current = true;
@@ -198,8 +202,23 @@ export function PlanEditor({ language, session, dispatch, onDone, onShowIdeas }:
   }
   return <section className="action-plan simple-memo" aria-label={ja ? "メモ" : "Note"} ref={planRef}>
     {session.planNeedsReview && <PlanReviewNotice language={language} onConfirm={() => { focusAfterReview.current = true; dispatch({ type: "acknowledgePlanReview" }); }} />}
+    {reference && selectedSuggestionId && <aside className="memo-reference no-print">
+      <strong>{ja ? "参考にする案（メモには未記入）" : "Idea for reference only (not added to your note)"}</strong>
+      <p>{reference}</p>
+      <div className="reflection-actions">
+        <button type="button" className="secondary-button" disabled={!fits} onClick={() => {
+          dispatch({ type: "appendSuggestion", id: selectedSuggestionId, language });
+          planRef.current?.querySelector("textarea")?.focus();
+        }}>{ja ? "メモに追記する" : "Append to my note"}</button>
+        <button type="button" className="text-button" onClick={() => {
+          dispatch({ type: "dismissReference" });
+          planRef.current?.querySelector("textarea")?.focus();
+        }}>{ja ? "案を閉じる" : "Dismiss this idea"}</button>
+      </div>
+      {!fits && <p className="hint">{ja ? "追記すると500文字を超えます。必要な部分だけ手入力できます。" : "Adding this would exceed 500 characters. You can type the parts you want."}</p>}
+    </aside>}
     <div className="plan-fields plan-primary">
-      <label htmlFor="plan-action">{w.action}<textarea id="plan-action" rows={3} maxLength={500} autoComplete="off" aria-describedby="memo-privacy" placeholder={ja ? "例：昼休みに少し歩く" : "For example: take a short walk during lunch"} value={notes ? plan.action : ""} onChange={e => dispatch({ type: "writeMemo", value: e.target.value })} /></label>
+      <label htmlFor="plan-action">{w.action}<textarea id="plan-action" rows={3} maxLength={MEMO_LIMIT} autoComplete="off" aria-describedby="memo-privacy" placeholder={ja ? "例：昼休みに少し歩く" : "For example: take a short walk during lunch"} value={notes ? plan.action : ""} onChange={e => dispatch({ type: "writeMemo", value: e.target.value })} /></label>
     </div>
     <p className="hint memo-privacy" id="memo-privacy">{ja ? "名前は書かないでください。メモは再読み込みで消えます。" : "Do not enter names. Reloading clears your note."}</p>
     <div className="action-row memo-actions">

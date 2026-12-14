@@ -5,7 +5,9 @@ import type { Language, QuestionId } from "../lib/types.ts";
 import { domainFeedbackCopy } from "../lib/domain-feedback-copy.ts";
 import { workflowCopy } from "../lib/workflow-copy.ts";
 import type { DialogueSession, DialogueAction } from "../lib/dialogue.ts";
+import { useRef, useState } from "react";
 import type { Dispatch } from "react";
+import { ReflectionQuestions } from "./reflection.tsx";
 
 type IdeaProps = {
   language: Language;
@@ -18,6 +20,17 @@ export function ResultActionIdeas({ language, session, dispatch, onOpenPlan }: I
   const ja = language === "ja";
   const groups = getActionIdeaGroups(session.answers);
   const prompts = workflowCopy[language].prompts;
+  const general = useRef<HTMLDetailsElement>(null);
+  const { expanded, burden } = session.contextReflection;
+  const [reading, setReading] = useState(expanded);
+  // Keep the layout stable while answering. The time-based examples stay
+  // available on request and never compete with the rest/share options.
+  const foldGeneral = expanded || burden === "high";
+  function showGeneral() {
+    if (!general.current) return;
+    general.current.open = true;
+    general.current.querySelector("summary")?.focus();
+  }
   const reflectionIds = groups.primaryIds.length > 0 ? groups.primaryIds : groups.otherIds;
   const canInsert = ["", "change"].includes(session.plan.choice) && !session.plan.action.trim();
   function useIdea(action: string) {
@@ -40,13 +53,19 @@ export function ResultActionIdeas({ language, session, dispatch, onOpenPlan }: I
   }
   return <section className="result-action-ideas no-print" aria-labelledby="result-ideas-title">
     <h2 id="result-ideas-title">{ja ? "行動の例" : "Activity ideas"}</h2>
-    {groups.status === "incomplete" && <p>{ja ? "3つの項目の例です。生活に合うものを選んでください。" : "Here are examples across all three areas. Choose what fits your life."}</p>}
-    {groups.status === "comparable" && groups.primaryIds.length > 1 && <p>{ja ? "見直す候補が複数あります。できそうなものから選べます。" : "There are several areas to reflect on. Start with whichever feels manageable."}</p>}
-    {groups.status === "all-max" && <p className="maintain-message">{ja ? "今の習慣を続けることも選べます。" : "Keeping your current habits is also an option."}</p>}
-    {groups.primaryIds.length > 0 && cards(groups.primaryIds)}
-    {groups.primaryIds.length > 0 && <p className="hint idea-fit-note">{ja ? "時間は一例です。体調や生活に合うものを選んでください。" : "Times are examples. Choose what suits your health and daily life."}</p>}
-    {groups.otherIds.length > 0 && <details className="other-action-ideas"><summary>{groups.status === "all-max" ? ja ? "生活に合わせた行動例を見る" : "See ideas for your daily life" : ja ? "ほかの行動例も見る" : "See other activity ideas"}</summary>{cards(groups.otherIds, true)}{groups.status === "all-max" && <p className="hint">{ja ? "時間は一例です。体調や生活に合うものを選んでください。" : "Times are examples. Choose what suits your health and daily life."}</p>}</details>}
-    <details className="other-action-ideas">
+    {foldGeneral ? <details className="other-action-ideas general-examples" ref={general}>
+      <summary>{ja ? "ほかの行動例を見る" : "See other activity ideas"}</summary>
+      {cards([...groups.primaryIds, ...groups.otherIds], true)}
+      <p className="hint idea-fit-note">{ja ? "時間は一例です。必要な休息を優先し、体調や生活に合うものを選んでください。" : "Times are examples. Rest when needed and choose what fits your health and daily life."}</p>
+    </details> : <>
+      {groups.status === "incomplete" && <p>{ja ? "3つの項目の例です。生活に合うものを選んでください。" : "Here are examples across all three areas. Choose what fits your life."}</p>}
+      {groups.status === "comparable" && groups.primaryIds.length > 1 && <p>{ja ? "見直す候補が複数あります。できそうなものから選べます。" : "There are several areas to reflect on. Start with whichever feels manageable."}</p>}
+      {groups.status === "all-max" && <p className="maintain-message">{ja ? "今の習慣を続けることも選べます。" : "Keeping your current habits is also an option."}</p>}
+      {groups.primaryIds.length > 0 && cards(groups.primaryIds)}
+      {groups.primaryIds.length > 0 && <p className="hint idea-fit-note">{ja ? "時間は一例です。体調や生活に合うものを選んでください。" : "Times are examples. Choose what suits your health and daily life."}</p>}
+      {groups.otherIds.length > 0 && <details className="other-action-ideas"><summary>{groups.status === "all-max" ? ja ? "生活に合わせた行動例を見る" : "See ideas for your daily life" : ja ? "ほかの行動例も見る" : "See other activity ideas"}</summary>{cards(groups.otherIds, true)}{groups.status === "all-max" && <p className="hint">{ja ? "時間は一例です。体調や生活に合うものを選んでください。" : "Times are examples. Choose what suits your health and daily life."}</p>}</details>}
+    </>}
+    <details className="other-action-ideas life-reflection" open={reading} onToggle={event => setReading(event.currentTarget.open)}>
       <summary>{ja ? "生活をもう少し詳しく振り返る（任意）" : "Reflect a little more on daily life (optional)"}</summary>
       <p className="hint">{ja ? "気になることだけ考えてみましょう。答えを入力する必要はありません。" : "Consider only what matters to you. You do not need to enter any answers."}</p>
       <ul className="plain-list">
@@ -55,7 +74,7 @@ export function ResultActionIdeas({ language, session, dispatch, onOpenPlan }: I
         <li>{ja ? "続けたいことや、またできたらうれしいことに向けて、どんな工夫や支援が役立ちそうですか？" : "What adjustments or support might help you keep doing, or return to, things that matter to you?"}</li>
       </ul>
       <p className="hint">{ja ? "今の習慣を続けることや、必要な休息を取ることも大切です。" : "Keeping current habits and taking needed rest are also valid options."}</p>
-      <button className="text-button" type="button" onClick={onOpenPlan}>{ja ? "必要ならメモ画面へ（任意）" : "Open the note if useful (optional)"}</button>
+      <ReflectionQuestions language={language} reflection={session.contextReflection} dispatch={dispatch} onOpenPlan={onOpenPlan} onGeneral={showGeneral} />
     </details>
     {!canInsert && <p className="existing-memo-note">{ja ? "書いたメモはそのまま残っています。" : "Your existing note is kept."} <button className="text-button" type="button" onClick={onOpenPlan}>{ja ? "メモを見る" : "View your note"}</button></p>}
   </section>;
