@@ -45,6 +45,9 @@ export default function Home() {
   const hasDownstream = Object.entries(session.context).some(([key, value]) => key !== "mode" && Boolean(value)) || Object.values(session.plan).some(Boolean);
 
   function navigate(next: View) {
+    // A reference is offered only during this visit to the note editor.
+    // Leave the selected idea, written note and all answers intact on return.
+    if (view === "results" && next !== view) dispatch({ type: "dismissReference" });
     setResetNotice(false);
     if (menuRef.current) menuRef.current.open = false;
     if (flowViews.includes(next)) setLastStep(next);

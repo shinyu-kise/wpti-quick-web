@@ -53,7 +53,7 @@ export function ResultActionIdeas({ language, session, dispatch, onOpenPlan }: I
   }
   return <section className="result-action-ideas no-print" aria-labelledby="result-ideas-title">
     <h2 id="result-ideas-title">{ja ? "行動の例" : "Activity ideas"}</h2>
-    {foldGeneral ? <details className="other-action-ideas general-examples" ref={general}>
+    {foldGeneral ? <details key={burden === "high" ? "rest-first" : "general"} className="other-action-ideas general-examples" ref={general}>
       <summary>{ja ? "ほかの行動例を見る" : "See other activity ideas"}</summary>
       {cards([...groups.primaryIds, ...groups.otherIds], true)}
       <p className="hint idea-fit-note">{ja ? "時間は一例です。必要な休息を優先し、体調や生活に合うものを選んでください。" : "Times are examples. Rest when needed and choose what fits your health and daily life."}</p>
