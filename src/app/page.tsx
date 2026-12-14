@@ -40,10 +40,14 @@ export default function Home() {
   const t = copy[language];
   const w = workflowCopy[language];
   const u = guidedCopy[language];
-  const hasProgress = QUESTION_ORDER.some(id => session.answers[id] || session.nonresponses[id]) || Boolean(session.context.mode);
+  const hasProgress = QUESTION_ORDER.some(id => session.answers[id] || session.nonresponses[id])
+    || Boolean(session.context.mode || session.contextReflection.burden || session.contextReflection.refreshment);
   const hasDownstream = Object.entries(session.context).some(([key, value]) => key !== "mode" && Boolean(value)) || Object.values(session.plan).some(Boolean);
 
   function navigate(next: View) {
+    // A reference is offered only during this visit to the note editor.
+    // Leave the selected idea, written note and all answers intact on return.
+    if (view === "results" && next !== view) dispatch({ type: "dismissReference" });
     setResetNotice(false);
     if (menuRef.current) menuRef.current.open = false;
     if (flowViews.includes(next)) setLastStep(next);
@@ -78,6 +82,8 @@ export default function Home() {
   }
   function updateDialogue(action: DialogueAction) {
     dispatch(action);
+    // A reflection is not part of the exported Quick record.
+    if (action.type === "burden" || action.type === "refreshment" || action.type === "expandReflection" || action.type === "dismissReference") return;
     setSummaryDate(new Date().toISOString());
   }
 
@@ -175,7 +181,7 @@ function SummaryView({ language, session, dispatch, date, editAnswers, goHome }:
     </div>}
     {stage === "plan" && <div className="optional-screen plan-screen no-print">
       <h1 className="screen-heading" tabIndex={-1}>{ja ? "メモ（任意）" : "Note (optional)"}</h1>
-      <PlanEditor language={language} session={session} dispatch={dispatch} onDone={() => setStage("result")} onShowIdeas={() => setStage("ideas")} />
+      <PlanEditor language={language} session={session} dispatch={dispatch} onDone={() => { dispatch({ type: "dismissReference" }); setStage("result"); }} onShowIdeas={() => setStage("ideas")} />
     </div>}
     {stage === "result" && <div className="result-extras no-print">
       <details className="reference-score"><summary>{w.referenceTitle}</summary>{result ? reference : <p>{w.scoreUnavailable}</p>}</details>

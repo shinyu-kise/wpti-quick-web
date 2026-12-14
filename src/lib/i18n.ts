@@ -1,3 +1,4 @@
+import { DIALOGUE_VERSION, INSTRUMENT_VERSION, REFLECTION_VERSION, WEB_VERSION } from "./versions.ts";
 import type { Language, OptionId, QuestionId, ScoreBand } from "./types.ts";
 
 export type QuestionCopy = {
@@ -88,7 +89,7 @@ export const copy: Record<Language, AppCopy> = {
       policy: "利用上の注意"
     },
     common: {
-      appTitle: "WPTI-Quick Web v1.9.3-dialogue-rc.1",
+      appTitle: `WPTI-Quick Web v${WEB_VERSION}`,
       start: "生活行動から話し始める",
       restart: "入力をすべて消す",
       print: "印刷 / PDF保存",
@@ -97,7 +98,7 @@ export const copy: Record<Language, AppCopy> = {
       outOf100: "100点満点"
     },
     home: {
-      eyebrow: "WPTI-Quick Web v1.9.3-dialogue-rc.1",
+      eyebrow: `WPTI-Quick Web v${WEB_VERSION}`,
       title: "運動と座る時間を振り返りましょう。",
       body: "余暇・移動における身体活動と座位時間を、3つの質問で確認します。一人で、または理学療法士などの支援者と一緒に生活を振り返り、取り組みやすい行動を選ぶためのツールです。"
     },
@@ -157,8 +158,8 @@ export const copy: Record<Language, AppCopy> = {
         "対象者: 成人",
         "過去1週間の平均的な状況を振り返って、3問に答えます。生活背景に別の時期をメモしても、3問で振り返る期間は変わりません。",
         "回答できる項目を選びます。わからない・答えにくい・未回答のままでも対話できます。",
-        "結果画面では、3つの項目の回答と点数を見られます。希望する方は、やってみたいことや今の生活についてメモできます。",
-        "メモせずに振り返るだけでも使えます。誰かと使う場合は、記録してよい内容を本人と確認してください。まとめはコピー・印刷・PDF保存できます。再読み込みやリセットで画面の入力は消えます。"
+        "結果画面では、3つの項目の回答と点数を見られます。「生活をもう少し詳しく振り返る（任意）」では、気になる質問に答えると行動例が表示されます。読むだけでも構いません。",
+        "行動例はメモに入れて編集できます。誰かと使う場合は、記録してよい内容を本人と確認してください。コピー・印刷・PDF保存には、メモに入れた案も含まれます。任意の2問への回答は含まれません。再読み込みやリセットで画面の入力は消えます。"
       ]
     },
     citation: {
@@ -170,9 +171,9 @@ export const copy: Record<Language, AppCopy> = {
       bullets: [
         "WPTI-Quick v1.0は、臨床・教育・研究目的で無料で利用できます。",
         "質問文・選択肢・配点はQuick v1.0を保持しています。利用者が独自に改変して同じ版として使用することはできません。",
-        "利用時には原著WPTI論文を引用し、使用したQuickの版とWeb版を記載してください。",
+        "利用時には原著WPTI論文を引用し、使用したQuick・対話支援・生活の振り返り・Webの各版を記載してください。",
         "診断、個人の優劣付け、疾病リスクの推定を目的としません。",
-        "対話支援1.4-prototypeの保留状態・生活背景・計画はQuick v1.0の採点対象外です。研究利用では必要な同意・倫理承認範囲を別に確認してください。"
+        `対話支援（${DIALOGUE_VERSION}）の保留状態・生活背景・計画と、生活の振り返り（${REFLECTION_VERSION}）の回答は、Quick v${INSTRUMENT_VERSION}の採点対象外です。研究利用では必要な同意・倫理承認範囲を別に確認してください。`
       ]
     },
     questions: [
@@ -220,7 +221,7 @@ export const copy: Record<Language, AppCopy> = {
       policy: "Policy"
     },
     common: {
-      appTitle: "WPTI-Quick Web v1.9.3-dialogue-rc.1",
+      appTitle: `WPTI-Quick Web v${WEB_VERSION}`,
       start: "Start with daily behavior",
       restart: "Clear all inputs",
       print: "Print / Save as PDF",
@@ -229,7 +230,7 @@ export const copy: Record<Language, AppCopy> = {
       outOf100: "out of 100"
     },
     home: {
-      eyebrow: "WPTI-Quick Web v1.9.3-dialogue-rc.1",
+      eyebrow: `WPTI-Quick Web v${WEB_VERSION}`,
       title: "Move, travel, sit. Reflect on daily life. Choose a next step.",
       body: "Explore leisure and transport activity and sedentary time with three questions. Use the results on your own or with a physiotherapist or another support person to reflect on daily life and choose a manageable next step."
     },
@@ -289,8 +290,8 @@ export const copy: Record<Language, AppCopy> = {
         "Target users: adults",
         "Recall period for the three items: average situation during the past 1 week. The optional context-period note is separate and does not change this recall period.",
         "Select responses where possible. Unsure, unable to answer, and unanswered items do not prevent a conversation.",
-        "The results show your responses and scores across three areas. If you wish, choose something you would like to do or add notes about daily life.",
-        "You can reflect without recording notes. If using this with someone else, agree what may be recorded. Copy, print, or save the summary as PDF if you wish. Reloading or resetting clears page inputs."
+        "The results show your responses and scores across three areas. Open “Reflect a little more on daily life (optional)” to read the prompts or answer either or both questions to explore ideas.",
+        "You can add an idea to your note and edit it. If using this with someone else, agree what may be recorded. Copies, printouts and PDFs include ideas added to your notes and exclude your answers to the two optional questions. Reloading or resetting clears page inputs."
       ]
     },
     citation: {
@@ -302,9 +303,9 @@ export const copy: Record<Language, AppCopy> = {
       bullets: [
         "WPTI-Quick v1.0 is free to use for clinical, educational, and research purposes.",
         "Quick v1.0 questions, response options, and points are preserved. Do not label modified questions, response options, or points as Quick v1.0.",
-        "Cite the original WPTI article and state both the Quick instrument version and the Web version used.",
+        "Cite the original WPTI article and record the Quick, Dialogue, Reflection and Web versions used.",
         "This tool is not intended for diagnosis, ranking individuals, or estimating disease risk.",
-        "Dialogue 1.4-prototype nonresponse states, context, and plans are not scored by Quick v1.0. Check consent and applicable ethics approval separately for research use."
+        `Nonresponses, context and plans in Dialogue ${DIALOGUE_VERSION} and optional answers in Reflection ${REFLECTION_VERSION} do not affect Quick v${INSTRUMENT_VERSION} scores. Check consent and applicable ethics approval separately for research use.`
       ]
     },
     questions: [
